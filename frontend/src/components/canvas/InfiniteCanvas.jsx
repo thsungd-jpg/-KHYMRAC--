@@ -61,30 +61,31 @@ export function InfiniteCanvas({
   };
 
   // Zoom handling
-  const handleWheel = (e) => {
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? 0.9 : 1.1;
-    const newScale = Math.min(Math.max(transform.scale * delta, 0.3), 2);
-    
-    // Zoom toward cursor position
-    const rect = canvasRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    setTransform((prev) => ({
-      x: x - (x - prev.x) * (newScale / prev.scale),
-      y: y - (y - prev.y) * (newScale / prev.scale),
-      scale: newScale,
-    }));
-  };
-
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (canvas) {
-      canvas.addEventListener('wheel', handleWheel, { passive: false });
-      return () => canvas.removeEventListener('wheel', handleWheel);
-    }
-  }, [transform]);
+    if (!canvas) return;
+
+    const handleWheel = (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      
+      setTransform((prev) => {
+        const newScale = Math.min(Math.max(prev.scale * delta, 0.3), 2);
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        return {
+          x: x - (x - prev.x) * (newScale / prev.scale),
+          y: y - (y - prev.y) * (newScale / prev.scale),
+          scale: newScale,
+        };
+      });
+    };
+
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', handleWheel);
+  }, []);
 
   const projectPositions = getProjectPositions();
 
